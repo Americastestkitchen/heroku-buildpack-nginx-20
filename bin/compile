@@ -67,6 +67,20 @@ else
 	echo '-----> nginx-buildpack: Custom config found in app/config.'
 fi
 
+# Add New Relic log forwarding support
+if [ -n "$NEW_RELIC_LICENSE_KEY" ]; then
+    echo "-----> nginx-buildpack: Setting up New Relic log monitoring"
+    
+    mkdir -p "$BUILD_DIR/.profile.d"
+    cat > "$BUILD_DIR/.profile.d/newrelic.sh" << 'EOF'
+# New Relic environment variables
+export NEW_RELIC_LICENSE_KEY="${NEW_RELIC_LICENSE_KEY}"
+export NEW_RELIC_APP_NAME="${NEW_RELIC_APP_NAME:-Kraken-Nginx}"
+EOF
+    
+    echo "-----> nginx-buildpack: New Relic log monitoring configured"
+fi
+
 # cleanup
 rm -r "$BUILD_DIR/nginx"
 
